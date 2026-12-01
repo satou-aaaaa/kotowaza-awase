@@ -249,7 +249,12 @@ try {
     await p.click("#go-cal");
     const y1 = new Date(Date.parse(await p.evaluate(() => window.__kw.todayKey())) - 864e5).toISOString().slice(0, 10);
     const canLate = lt.includes(y1) && y1 >= G.EPOCH;
-    check("カレンダー：遊んだ日は ★、あとから遊べる日は ▶（点線のボタン）", (await p.locator(".cal .d").count()) + (await p.locator(".cal .d").count() ? 0 : 0) >= (await p.evaluate(() => { const t = window.__kw.todayKey(); return new Date(Date.parse(t) - 2 * 864e5).toISOString().slice(5, 7) === t.slice(5, 7) ? 1 : 0; })) && (!canLate || (await p.locator(`.cal button[data-k="${y1}"]`).count()) === 1));
+    // カレンダーは今月を出す。月のはじめはきのうが前の月なので「← 前の月」で開く（2026-12-01 に 11/30 が無くて落ちた）
+    const t0 = await p.evaluate(() => window.__kw.todayKey());
+    if (y1.slice(0, 7) !== t0.slice(0, 7) && y1 >= G.EPOCH) await p.click("#pm");
+    const y2 = new Date(Date.parse(t0) - 2 * 864e5).toISOString().slice(0, 10);
+    const star = y2.slice(0, 7) === y1.slice(0, 7) ? await p.locator(".cal .d").count() : 1;
+    check("カレンダー：遊んだ日は ★、あとから遊べる日は ▶（点線のボタン）", (y1 < G.EPOCH || star === 1) && (!canLate || (await p.locator(`.cal button[data-k="${y1}"]`).count()) === 1));
     check("取りこぼした日は、はじめの日（" + G.EPOCH + "）より前を出さない・7日まで", lt.every((d) => d >= G.EPOCH) && lt.length <= 7);
     // はじめの日より前でも、あとからの仕組みを試すために日付をずらして見る
     await p.evaluate(() => { const RD = Date, off = 3 * 864e5; window.Date = class extends RD { constructor(...a) { if (a.length) super(...a); else super(RD.now() + off); } static now() { return RD.now() + off; } }; });
