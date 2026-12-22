@@ -125,6 +125,9 @@ footer a{color:var(--ink2);min-height:44px;display:inline-flex;align-items:cente
 html.a11y-cvd{--shu:#b0410a;--ai:#005a9c}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 :is(button,a,input):focus-visible{outline:3px solid var(--ai)!important;outline-offset:2px!important}
+/* 2026-12-22 最後の行に字が1つだけ残らない（孤立行）。ボタン・見出しは行をそろえ、文はなるべく避ける */
+button,summary,h1,h2,h3,a.main,a.sub{text-wrap:balance}
+p,li,small,span,div{text-wrap:pretty}
 </style>
 <script src="transfer.js" data-game="kotowaza-awase" data-keys="kotowaza-awase-v1"></script><!-- gitleaks:allow 記録の名前（鍵ではない） -->
 <!-- a11y:begin 見やすさの設定 v12（shared-workflows template/a11y/a11y.html の写し。ここでは直さず、ひな形を直して全部のゲームへ写す。drift-check と qa/a11y.mjs が同じ中身か見る） -->
