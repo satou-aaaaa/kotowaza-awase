@@ -148,6 +148,10 @@ try {
     await p0.evaluate((K) => localStorage.removeItem(K), KEY); await p0.reload(); await firstClose(p0);
     const atOnce = await p0.evaluate((K) => !!(JSON.parse(localStorage.getItem(K) || "{}").tut), KEY);
     check("遊び方：Esc で閉じても「見た」が残り、すぐ読み直しても出ない（10回）・「わかった」を押したその場で残る", bad === 0 && atOnce, bad);
+    // はじめての練習の1問は、いちばんやさしい段（2026-12-30：むずかしい「鶏口牛後」が最初に出ることがあった）
+    let hardFirst = 0;
+    for (let j = 0; j < 12; j++) { await p0.evaluate((K) => localStorage.removeItem(K), KEY); await p0.reload(); const lv = await p0.evaluate((K) => { const r = JSON.parse(localStorage.getItem(K) || "{}").runs; const id = r && r.p && r.p.list && r.p.list[0]; return id == null ? 0 : window.KTG.BY.get(id).lv; }, KEY); if (lv !== 1) hardFirst++; }
+    check("はじめての練習の1問は、いつもいちばんやさしい段（12回）", hardFirst === 0, hardFirst);
     await p0.close(); }
   await closeHow(page);
   check("ホーム：今日の5問・とことん・上級・練習・ことわざ帳・実績・カレンダーのボタンが最初から押せる", await page.evaluate(() => ["go-d", "go-e", "go-h", "go-p", "go-dex", "go-ach", "go-cal"].every((id) => { const b = document.getElementById(id); return b && !b.disabled; })));

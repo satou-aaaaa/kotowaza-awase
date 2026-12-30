@@ -908,7 +908,11 @@ function startRun(mode, opt) {
     let list;
     if (mode === "d" || mode === "h") list = listOf(mode, k);
     else if (mode === "a") list = G.dailyList(opt);
-    else if (mode === "p") list = G.practiceList(Math.random, opt || "", s.seen, 10);
+    else if (mode === "p") {
+      list = G.practiceList(Math.random, opt || "", s.seen, 10);
+      // まだ1問も遊んでいない人の最初の1問（はじめての練習）は、いちばんやさしい段にする（むずかしい問題が最初に出ない）
+      if (!Object.keys(s.seen).length && !Object.keys(s.days).length) { const k1 = list.findIndex((id) => G.BY.get(id).lv === 1); if (k1 > 0) list = [list[k1], ...list.slice(0, k1), ...list.slice(k1 + 1)]; }
+    }
     else if (mode === "r") list = dueRev(s).slice(0, 10);
     else { const last = s.runs.e && s.runs.e.list ? s.runs.e.list[s.runs.e.res.length - 1] : s.elast; if (s.runs.e && s.runs.e.res && s.runs.e.res.length < s.runs.e.list.length) return; list = G.endlessList(Math.random, last); }
     if (!list.length) { ok = false; return; }
